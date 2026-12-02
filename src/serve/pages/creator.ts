@@ -14,7 +14,6 @@ export function creatorPage(): string {
   const c = loadCreator();
   const links = (c.links || {}) as LinkMap;
   const skills = (c.skills || []) as string[];
-  const edu = (c.education || {}) as Record<string, string>;
   const githubAccounts = (c.githubAccounts || []) as GhAccount[];
   const ossProjects = (c.ossProjects || []) as NamedBlurb[];
   const lab = (c.devtoolsLab || {}) as DevtoolsLab;
@@ -22,12 +21,12 @@ export function creatorPage(): string {
   const resumePath = String(c.resumePath || '');
   const strip = (url: string) => url.replace(/^https?:\/\//, '');
 
-  const linkItem = (href: string | undefined, label: string, desc: string) =>
+  const linkItem = (href: string | undefined, label: string, hint: string) =>
     href
       ? `<li>
           <a href="${escapeHtml(href)}" target="_blank" rel="noreferrer">
             <span class="accent-link">${label}</span>
-            <span class="muted">${desc}</span>
+            <span class="muted">${hint}</span>
             <span class="tiny">${escapeHtml(strip(href))}</span>
           </a>
         </li>`
@@ -76,12 +75,14 @@ export function creatorPage(): string {
     .join('');
 
   const body = `
-<article class="creator">
-  <p class="eyebrow">Open-source creator</p>
-  <h1 class="creator-name">${escapeHtml(String(c.name || 'Anik Paul'))}</h1>
-  <p class="creator-title">${escapeHtml(String(c.title || ''))}</p>
-  <p class="muted">${escapeHtml(String(c.location || ''))}</p>
-  <p class="creator-summary">${escapeHtml(String(c.summary || ''))}</p>
+<article class="page-doc creator">
+  <header class="page-hero">
+    <p class="eyebrow">Open-source creator</p>
+    <h1 class="creator-name">${escapeHtml(String(c.name || 'Anik Paul'))}</h1>
+    <p class="creator-title">${escapeHtml(String(c.title || ''))}</p>
+    <p class="muted">${escapeHtml(String(c.location || ''))}</p>
+    <p class="creator-summary">${escapeHtml(String(c.summary || ''))}</p>
+  </header>
 
   ${
     philosophyHtml
@@ -105,25 +106,13 @@ export function creatorPage(): string {
   <section class="creator-section">
     <h2>Links</h2>
     <ul class="creator-links">
-      ${linkItem(links.portfolio, 'Portfolio', 'Projects & work')}
-      ${linkItem(links.blog, 'Personal blog', 'Notes & writing')}
+      ${linkItem(links.portfolio, 'Portfolio', 'anik-async.vercel.app')}
+      ${linkItem(links.blog, 'Personal blog', 'Experiences & notes')}
       ${resumePath ? linkItem(resumePath, 'Resume', 'flowcv.com') : ''}
       ${linkItem(links.linkedin, 'LinkedIn', 'Professional profile')}
       ${linkItem(links.x, 'X / Twitter', 'Updates')}
     </ul>
   </section>
-
-  ${
-    edu.degree || edu.school
-      ? `<section class="creator-section">
-    <div class="creator-card">
-      <h2>Education</h2>
-      <p>${escapeHtml(edu.degree || '')}</p>
-      <p class="muted">${escapeHtml(edu.school || '')}${edu.period ? ` · ${escapeHtml(edu.period)}` : ''}</p>
-    </div>
-  </section>`
-      : ''
-  }
 
   <section class="creator-section">
     <h2>How to reach me</h2>
@@ -164,12 +153,12 @@ export function creatorPage(): string {
         ? `<a class="tiny accent-link" href="${escapeHtml(lab.hub)}" target="_blank" rel="noreferrer">${escapeHtml(strip(lab.hub))}</a>`
         : ''
     }
-    <ul class="creator-links" style="grid-template-columns:1fr">${labToolsHtml}</ul>
+    <ul class="creator-links creator-lab-tools">${labToolsHtml}</ul>
   </section>`
       : ''
   }
 
-  <section class="creator-section creator-about">
+  <section class="creator-section creator-about creator-card">
     <h2>About SchemaSentinel</h2>
     <p class="creator-summary">
       SchemaSentinel is an open-source project by ${escapeHtml(String(c.name || 'Anik Paul'))} —
@@ -178,7 +167,6 @@ export function creatorPage(): string {
       baselines, packs, and SARIF export.
     </p>
     <div class="btn-row">
-      ${c.email ? `<a class="btn btn-ghost" href="mailto:${escapeHtml(String(c.email))}">${escapeHtml(String(c.email))}</a>` : ''}
       <a class="btn btn-ghost" href="/docs">Project docs</a>
     </div>
   </section>

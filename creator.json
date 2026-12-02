@@ -6,11 +6,6 @@
   "emailAlt": "anikpaul.dev24@gmail.com",
   "summary": "Software engineer with end-to-end ownership of production systems — architecture, APIs, data layers, reliability, and the tooling that keeps teams honest under load. Work spans modern web and backend platforms, mobile clients, infrastructure, and applied ML where the product needs it. Technology choices follow the problem, not a single stack: learning and shipping new tools is part of the job. Open-source work here follows the same bar as product engineering — system design, scalable behaviour, and failure modes found before production.",
   "philosophy": "My engineering philosophy is that we already have the computing power, knowledge, and AI tools to solve real engineering bottlenecks. Our responsibility is to look past boilerplates and build high-utility, developer-first systems that keep software robust under production stress. These tools are designed to plug into existing architectures — across the stacks teams already run in production — and help developers understand application behaviour under load before reaching production. I am finalizing the documentation and repository structures and will release them publicly on GitHub soon.\n\nI have not only built software — I have also created these in an advanced way with system design and scalable features.",
-  "education": {
-    "degree": "B.Sc in CSE",
-    "school": "Premier University, Chittagong",
-    "period": "03/2021 – 10/2025"
-  },
   "skills": [
     "TypeScript / JavaScript",
     "React / Next.js",
