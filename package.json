@@ -1,0 +1,63 @@
+{
+  "name": "schema-sentinel",
+  "version": "0.1.0",
+  "description": "Pre-production database design auditor for MySQL, SQLite, PostgreSQL, Prisma, and MongoDB",
+  "type": "module",
+  "license": "MIT",
+  "author": "Anik Paul <tanmoyanik22@gmail.com>",
+  "bin": {
+    "schema-sentinel": "./dist/cli.js",
+    "ssentinel": "./dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "fixtures",
+    "action",
+    "creator.json",
+    "schema-sentinel.example.json",
+    "README.md",
+    "LICENSE",
+    "docs"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "dev": "tsx src/cli.ts",
+    "start": "node dist/cli.js",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "demo:sqlite": "npm run build && node dist/cli.js audit --sqlite fixtures/sqlite/bad.db --fail",
+    "demo:prisma": "npm run build && node dist/cli.js audit --prisma fixtures/prisma/schema.prisma",
+    "demo:report": "npm run build && node dist/cli.js audit --prisma fixtures/prisma/schema.prisma --format md --out /tmp/schema-sentinel-report.md",
+    "fixtures:sqlite": "tsx scripts/build-sqlite-fixture.ts",
+    "ui": "npm run build && node dist/cli.js ui"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "database",
+    "schema",
+    "audit",
+    "mysql",
+    "postgresql",
+    "sqlite",
+    "prisma",
+    "mongodb",
+    "cli",
+    "lint"
+  ],
+  "dependencies": {
+    "commander": "^13.1.0",
+    "mongodb": "^6.15.0",
+    "mysql2": "^3.14.0",
+    "pg": "^8.14.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.10",
+    "@types/pg": "^8.11.11",
+    "tsx": "^4.19.3",
+    "typescript": "^5.8.2",
+    "vitest": "^3.0.9"
+  }
+}

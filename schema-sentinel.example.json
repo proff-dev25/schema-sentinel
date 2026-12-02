@@ -1,0 +1,18 @@
+{
+  "pack": "prisma-app",
+  "ignore": {
+    "rules": [],
+    "findings": [],
+    "tables": ["_prisma_migrations"]
+  },
+  "severity": {
+    "risky-primary-key": "low",
+    "missing-timestamps": "info"
+  },
+  "postgres": {
+    "schemas": ["public"]
+  },
+  "baseline": {
+    "path": ".schema-sentinel-baseline.json"
+  }
+}

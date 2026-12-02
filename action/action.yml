@@ -1,0 +1,125 @@
+name: SchemaSentinel audit
+description: Audit database / ORM schema design before production (fail gate + SARIF)
+author: Anik Paul
+branding:
+  icon: database
+  color: orange
+
+inputs:
+  source:
+    description: "Adapter: detect | prisma | postgres | mysql | sqlite | mongo | drizzle | laravel | typeorm | mongo-dump"
+    required: false
+    default: detect
+  target:
+    description: Path or connection URL (required unless source=detect). Prefer GitHub secrets for URLs.
+    required: false
+    default: ''
+  db:
+    description: MongoDB database name (optional if in URI)
+    required: false
+    default: ''
+  pack:
+    description: Rule pack — default | strict | prisma-app | mongo
+    required: false
+    default: default
+  schemas:
+    description: Postgres schemas (comma-separated)
+    required: false
+    default: ''
+  config:
+    description: schema-sentinel.json path relative to workspace
+    required: false
+    default: ''
+  baseline:
+    description: Baseline allowlist JSON path relative to workspace
+    required: false
+    default: ''
+  fail:
+    description: Exit non-zero when fail thresholds trip
+    required: false
+    default: 'true'
+  out-dir:
+    description: Artifact output directory
+    required: false
+    default: schema-sentinel-out
+
+runs:
+  using: composite
+  steps:
+    - name: Install SchemaSentinel
+      shell: bash
+      working-directory: ${{ github.action_path }}/..
+      run: |
+        npm ci
+        npm run build
+        npm link
+
+    - name: Run audit
+      shell: bash
+      working-directory: ${{ github.workspace }}
+      run: |
+        set -euo pipefail
+        OUT="${{ inputs.out-dir }}"
+        mkdir -p "$OUT"
+
+        CMD=(schema-sentinel audit --pack "${{ inputs.pack }}" --format sarif --out "$OUT/schema-sentinel.sarif")
+
+        if [ "${{ inputs.fail }}" = "true" ]; then
+          CMD+=(--fail)
+        fi
+        if [ -n "${{ inputs.config }}" ]; then
+          CMD+=(--config "${{ github.workspace }}/${{ inputs.config }}")
+        fi
+        if [ -n "${{ inputs.baseline }}" ]; then
+          CMD+=(--baseline "${{ github.workspace }}/${{ inputs.baseline }}")
+        fi
+        if [ -n "${{ inputs.schemas }}" ]; then
+          CMD+=(--schemas "${{ inputs.schemas }}")
+        fi
+
+        SRC="${{ inputs.source }}"
+        TARGET="${{ inputs.target }}"
+        case "$SRC" in
+          detect) CMD+=(--detect) ;;
+          prisma) CMD+=(--prisma "$TARGET") ;;
+          postgres) CMD+=(--postgres "$TARGET") ;;
+          mysql) CMD+=(--mysql "$TARGET") ;;
+          sqlite) CMD+=(--sqlite "$TARGET") ;;
+          mongo)
+            CMD+=(--mongo "$TARGET")
+            if [ -n "${{ inputs.db }}" ]; then CMD+=(--db "${{ inputs.db }}"); fi
+            ;;
+          mongo-dump) CMD+=(--mongo-dump "$TARGET") ;;
+          drizzle) CMD+=(--drizzle "$TARGET") ;;
+          laravel) CMD+=(--laravel "$TARGET") ;;
+          typeorm) CMD+=(--typeorm "$TARGET") ;;
+          *)
+            echo "::error::Unknown source: $SRC"
+            exit 2
+            ;;
+        esac
+
+        # Capture gate exit so JSON artifacts still write when --fail trips.
+        set +e
+        "${CMD[@]}"
+        code=$?
+        set -e
+
+        JSON_CMD=("${CMD[@]}")
+        for i in "${!JSON_CMD[@]}"; do
+          if [ "${JSON_CMD[$i]}" = "sarif" ]; then JSON_CMD[$i]=json; fi
+          if [ "${JSON_CMD[$i]}" = "$OUT/schema-sentinel.sarif" ]; then
+            JSON_CMD[$i]="$OUT/schema-sentinel.json"
+          fi
+        done
+        # Drop --fail on the JSON pass so a second gate trip does not mask the first code.
+        JSON_FILTERED=()
+        skip_next=0
+        for arg in "${JSON_CMD[@]}"; do
+          if [ "$skip_next" = "1" ]; then skip_next=0; continue; fi
+          if [ "$arg" = "--fail" ]; then continue; fi
+          JSON_FILTERED+=("$arg")
+        done
+        "${JSON_FILTERED[@]}" || true
+
+        exit "$code"
